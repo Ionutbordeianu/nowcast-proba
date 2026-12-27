@@ -8,9 +8,11 @@ c = json.load(open("proba.json")); z = lambda s: d.datetime.fromisoformat(s.repl
 sys.exit(not (z(c["inceput"]) <= a < z(c["sfarsit"]) and not c.get("oprit") and not os.path.exists("_rez/OPRIT.json")))
 P
 }
-model() { # flux, orele, minutul: o singură pornire pe oră programată, cel mult 90 de minute mai târziu
-  local a h t; for a in $2; do t=$(date -u -d "$(date -u +%F) $a:$3" +%s); h=$(date +%s); local f=_rez/lant/$1-$(date -u +%F)-$a
-    if [ $h -ge $t ] && [ $((h - t)) -lt 5400 ] && [ ! -e $f ]; then mkdir -p _rez/lant; gh api -X POST repos/$GITHUB_REPOSITORY/actions/workflows/proba.yml/dispatches -f ref=main -f "inputs[flux]=$1" && date -u +%FT%TZ > $f && echo "LT| pornit $1, programat la $a:$3"; fi; done; }
+model() { # flux, orele, minutul: o singură pornire pe oră programată, cel mult 90 de minute mai târziu (și peste miezul nopții)
+  local a h t z f; h=$(date +%s)
+  for z in $(date -u -d yesterday +%F) $(date -u +%F); do for a in $2; do t=$(date -u -d "$z $a:$3" +%s); f=_rez/lant/$1-$z-$a
+    [ $h -ge $t ] && [ $((h - t)) -lt 5400 ] && [ ! -e $f ] || continue
+    mkdir -p _rez/lant; gh api -X POST repos/$GITHUB_REPOSITORY/actions/workflows/proba.yml/dispatches -f ref=main -f "inputs[flux]=$1" && date -u +%FT%TZ > $f && echo "LT| pornit $1, programat $z $a:$3"; done; done; }
 while activ; do
   N=$((N + 1)); git -C _rez pull -q --rebase origin rezultate || true
   model aladin "04 10 16 22" 23; model modele "05 11 17 23" 47
