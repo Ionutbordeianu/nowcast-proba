@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "versiune": 14,
+ "publicat": "2026-12-27T22:06:59Z",
+ "produse": [
+  {
+   "id": "exemplu",
+   "flux": "proba",
+   "nume": "EXEMPLU SINTETIC, nu date meteo",
+   "categorie": "radar",
+   "stare": "experimental",
+   "tip": "estimat",
+   "sursa": "generat aleator",
+   "licenta": "fără",
+   "mentiune": "EXEMPLU",
+   "unitate": "fără",
+   "activ": true,
+   "valabil": "2026-12-27T22:06:59Z",
+   "versiune_continut": "7bb75fc435445ebc4fd124c02cd5c3ad5e81004f3550420fa28dd9f12424678d",
+   "publicat": "2026-12-27T22:06:59Z",
+   "proveniente": {
+    "commit": "ffab3d0fb4d4ed20013801d1f38bd9f0d5a361ba",
+    "rulare": "52178650142",
+    "sursa_date": "SINTETIC"
+   },
+   "fisier": "date/exemplu-7bb75fc435445ebc4fd124c02cd5c3ad5e81004f3550420fa28dd9f12424678d.bin",
+   "octeti": 20000,
+   "sha256": "7bb75fc435445ebc4fd124c02cd5c3ad5e81004f3550420fa28dd9f12424678d"
+  }
+ ]
+}
