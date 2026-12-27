@@ -1,13 +1,8 @@
 name: Proba de 7 zile (numai măsurători)
-# programările: minutele 7 și 37; ALADIN la 4, 10, 16, 22 UTC; celelalte modele la 5, 11, 17, 23 UTC
 on:
   workflow_dispatch:
     inputs:
       flux: {type: choice, options: [usor, aladin, modele], default: usor}
-  schedule:
-    - cron: '7,37 * * * *'
-    - cron: '23 4,10,16,22 * * *'
-    - cron: '47 5,11,17,23 * * *'
 permissions:
   contents: write
 jobs:
@@ -16,11 +11,11 @@ jobs:
     timeout-minutes: 20
     # două grupuri, deci cel mult două joburi simultan: cel ușor și unul de modele
     concurrency:
-      group: ${{ (github.event.schedule == '7,37 * * * *' || inputs.flux == 'usor') && 'proba-usor' || 'proba-modele' }}
+      group: ${{ (inputs.flux == 'usor') && 'proba-usor' || 'proba-modele' }}
       cancel-in-progress: false
     env:
-      FLUX: ${{ inputs.flux || (github.event.schedule == '7,37 * * * *' && 'usor') || (github.event.schedule == '23 4,10,16,22 * * *' && 'aladin') || 'modele' }}
-      PROGRAM: ${{ github.event.schedule }}
+      FLUX: ${{ inputs.flux || 'modele' }}
+      PROGRAM: lant
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

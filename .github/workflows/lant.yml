@@ -1,0 +1,23 @@
+name: Lanțul probei (numai măsurători)
+on:
+  workflow_dispatch:
+  # reia lanțul dacă s-a rupt; o a doua rulare așteaptă, nu merge în paralel
+  schedule:
+    - cron: '11 * * * *'
+permissions:
+  contents: write
+  actions: write
+concurrency: {group: proba-usor, cancel-in-progress: false}
+jobs:
+  lant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env: {FLUX: usor, GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: rezultate, path: _rez}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - run: pip install --quiet numpy h5py tifffile imagecodecs eccodes
+      - run: bash lant.sh
