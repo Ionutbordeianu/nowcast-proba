@@ -1,4 +1,5 @@
 name: Proba de 7 zile (numai măsurători)
+# programările: minutele 7 și 37; ALADIN la 4, 10, 16, 22 UTC; celelalte modele la 5, 11, 17, 23 UTC
 on:
   workflow_dispatch:
     inputs:

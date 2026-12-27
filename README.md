@@ -9,3 +9,5 @@ Proba de 7 zile pentru dimensionarea infrastructurii NOWCAST PRO. **Conține num
 - Rezultatele: ramura `rezultate`, `randuri/<zi>/`, câte un fișier pe rulare.
 
 Surse: ANM, EUMETSAT, EUMETNET OPERA, ČHMÚ, DWD, ECMWF, IMGW, aviationweather.gov.
+
+Pornită la 27.12.2026, 14:30 UTC; se oprește la 03.01.2027, 14:30 UTC.
