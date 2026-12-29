@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "versiune": 89,
- "publicat": "2026-12-29T11:07:18Z",
+ "versiune": 95,
+ "publicat": "2026-12-29T14:06:58Z",
  "produse": [
   {
    "id": "exemplu",
@@ -15,17 +15,17 @@
    "mentiune": "EXEMPLU",
    "unitate": "fără",
    "activ": true,
-   "valabil": "2026-12-29T11:07:18Z",
-   "versiune_continut": "5edab39a46d4f63a15b63a08886e9ea5a78320107ba0ed9cfa4c53d16d5225b5",
-   "publicat": "2026-12-29T11:07:18Z",
+   "valabil": "2026-12-29T14:06:58Z",
+   "versiune_continut": "2bd70e757855a87da0d38346749a3e16452ae0ad7da9ec02ae322fd448aee37b",
+   "publicat": "2026-12-29T14:06:58Z",
    "proveniente": {
     "commit": "ffab3d0fb4d4ed20013801d1f38bd9f0d5a361ba",
-    "rulare": "52442464547",
+    "rulare": "52537471851",
     "sursa_date": "SINTETIC"
    },
-   "fisier": "date/exemplu-5edab39a46d4f63a15b63a08886e9ea5a78320107ba0ed9cfa4c53d16d5225b5.bin",
+   "fisier": "date/exemplu-2bd70e757855a87da0d38346749a3e16452ae0ad7da9ec02ae322fd448aee37b.bin",
    "octeti": 20000,
-   "sha256": "5edab39a46d4f63a15b63a08886e9ea5a78320107ba0ed9cfa4c53d16d5225b5"
+   "sha256": "2bd70e757855a87da0d38346749a3e16452ae0ad7da9ec02ae322fd448aee37b"
   }
  ]
 }
