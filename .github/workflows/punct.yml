@@ -1,0 +1,132 @@
+name: Punctul de control, cap la cap, cu memoria GitHub reală
+on: {push: {branches: [proba-publicare]}}
+permissions: {contents: read, actions: write}
+env: {GH_REPO: Ionutbordeianu/nowcast-proba}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Ionutbordeianu/harti-observatii, ref: 2a084700dda55d68a33a87579872feeebdc992dd, persist-credentials: false, sparse-checkout: punct_control.py, sparse-checkout-cone-mode: false}
+      - run: |
+          mkdir -p radar_cache qpe; for k in $(seq 400); do head -c 100000 /dev/urandom > radar_cache/f$k; done; echo A > qpe/versiunea; echo '{}' > arhiva_orara.json; echo 1 > _stare_ok.txt; python3 punct_control.py scrie
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            radar_cache
+            qpe
+            radar
+            radar_ore2
+            data
+            rezultate_precipitatii
+            arhiva_orara.json
+            github_publicat.txt
+            _ultima_obs.txt
+            _ultima_drum.txt
+            _obs_cerere.txt
+            _stare_ok.txt
+            drumuri_date
+            drumuri
+            inundatii
+            _ultima_inund.txt
+          key: stare-${{ github.run_id }}-A
+  b:
+    needs: a
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Ionutbordeianu/harti-observatii, ref: 2a084700dda55d68a33a87579872feeebdc992dd, persist-credentials: false, sparse-checkout: punct_control.py, sparse-checkout-cone-mode: false}
+      - run: |
+          mkdir -p radar_cache qpe; for k in $(seq 400); do head -c 100000 /dev/urandom > radar_cache/f$k; done; echo B > qpe/versiunea; echo '{}' > arhiva_orara.json; echo 1 > _stare_ok.txt; python3 punct_control.py scrie
+      - run: printf stricat >> radar_cache/f7
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            radar_cache
+            qpe
+            radar
+            radar_ore2
+            data
+            rezultate_precipitatii
+            arhiva_orara.json
+            github_publicat.txt
+            _ultima_obs.txt
+            _ultima_drum.txt
+            _obs_cerere.txt
+            _stare_ok.txt
+            drumuri_date
+            drumuri
+            inundatii
+            _ultima_inund.txt
+          key: stare-${{ github.run_id }}-B
+  c:
+    needs: b
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Ionutbordeianu/harti-observatii, ref: 2a084700dda55d68a33a87579872feeebdc992dd, persist-credentials: false, sparse-checkout: punct_control.py, sparse-checkout-cone-mode: false}
+      - name: Starea rulărilor anterioare
+        id: stare
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: |
+            radar_cache
+            qpe
+            radar
+            radar_ore2
+            data
+            rezultate_precipitatii
+            arhiva_orara.json
+            github_publicat.txt
+            _ultima_obs.txt
+            _ultima_drum.txt
+            _obs_cerere.txt
+            _stare_ok.txt
+            drumuri_date
+            drumuri
+            inundatii
+            _ultima_inund.txt
+          key: stare-${{ github.run_id }}
+          restore-keys: stare-
+      - name: Verificarea stării restaurate
+        id: control
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STRICATA: ${{ steps.stare.outputs.cache-matched-key }}
+        run: |
+          python punct_control.py verifica && exit 0
+          python punct_control.py goleste
+          k=$(gh cache list --key stare- --ref refs/heads/proba-publicare --sort created_at --order desc --limit 10 --json key --jq '.[].key' | grep -vxF "$STRICATA" | head -1)
+          test -n "$k"
+          echo "anterioara=$k" >> "$GITHUB_OUTPUT"
+      - name: Starea dinaintea celei stricate
+        if: steps.control.outputs.anterioara != ''
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: |
+            radar_cache
+            qpe
+            radar
+            radar_ore2
+            data
+            rezultate_precipitatii
+            arhiva_orara.json
+            github_publicat.txt
+            _ultima_obs.txt
+            _ultima_drum.txt
+            _obs_cerere.txt
+            _stare_ok.txt
+            drumuri_date
+            drumuri
+            inundatii
+            _ultima_inund.txt
+          key: ${{ steps.control.outputs.anterioara }}
+          fail-on-cache-miss: true
+      - name: Verificarea stării dinainte
+        if: steps.control.outputs.anterioara != ''
+        run: python3 punct_control.py verifica
+      - run: |
+          echo "PC| restaurată întâi: ${{ steps.stare.outputs.cache-matched-key }}; folosită după verificare: ${{ steps.control.outputs.anterioara }}; versiunea din fișier: $(cat qpe/versiunea)"; test "$(cat qpe/versiunea)" = A; python3 punct_control.py verifica
