@@ -1,0 +1,18 @@
+name: Proba publicării atomice, numai pe ramura proba-pagini din acest depozit de test
+on: {push: {branches: [proba-publicare]}}
+permissions: {contents: write}
+concurrency: {group: proba-publicare}
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: Ionutbordeianu/harti-observatii, ref: 26bd7e20c0b6137dc364992f4ea5204afe8ecbd1, path: cod, persist-credentials: false}
+      - run: python3 proba.py semantica
+      - name: Doi scriitori în același timp, câte 14 publicări
+        run: |
+          python3 proba.py scriitor radar 14 & a=$!; python3 proba.py scriitor obs 14 & b=$!; wait $a; x=$?; wait $b; y=$?; python3 proba.py verifica 14; echo "coduri $x $y"; exit $((x+y))
