@@ -24,7 +24,11 @@ def scriitor(k, n):
     # activarea Pages din obs_harti nu are ce căuta în probă
     if k == "obs": g0 = gh; e["gh"] = lambda c_, m, p, *a, **o: {} if p.startswith("/pages") else g0(c_, m, p, *a, **o)
     for i in range(n):
-        if i and fisier(FIS[k]) != "%s %d" % (k, i - 1): rau += 1; P(k, "PIERDUT înainte de", i, "este", fisier(FIS[k]))
+        if i:
+            v = "%s %d" % (k, i - 1); x = fisier(FIS[k]); w = 0
+            while x != v and w < 6: w += 1; time.sleep(3); x = fisier(FIS[k])
+            if w and x == v: P(k, "citire întârziată, corectă după", 3 * w, "s")
+            if x != v: rau += 1; P(k, "PIERDUT", v, "este", x)
         time.sleep(random.uniform(2, 14)); (d / FIS[k]).write_text("%s %d" % (k, i)); s = time.time(); f(*([True] if k == "obs" else [])); P(k, i, "%.1f s" % (time.time() - s))
     P(k, "GATA publicări", n, "pierdute", rau); Path("rez_%s.txt" % k).write_text("%d %d" % (n, rau)); sys.exit(int(rau > 0))
 def verifica():

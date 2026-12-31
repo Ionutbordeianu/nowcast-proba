@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: Ionutbordeianu/harti-observatii, ref: 26bd7e20c0b6137dc364992f4ea5204afe8ecbd1, path: cod, persist-credentials: false}
+        with: {repository: Ionutbordeianu/harti-observatii, ref: 98d8b1584fc16017f5e31dfa653f62f251eed97c, path: cod, persist-credentials: false}
       - run: python3 proba.py semantica
       - name: Doi scriitori în același timp, câte 20 publicări
         run: |
