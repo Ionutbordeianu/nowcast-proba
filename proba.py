@@ -1,5 +1,5 @@
 """Proba reală, pe GitHub, a publicării atomice: funcțiile neschimbate din harti-observatii, dar pe ramura proba-pagini din depozitul de test. python proba.py semantica | scriitor NUME ORI | verifica"""
-import ast, base64, hashlib, json, logging, os, sys, time, types, urllib.request, urllib.error
+import ast, base64, hashlib, json, logging, os, random, sys, time, types, urllib.request, urllib.error
 from pathlib import Path
 sys.path.insert(0, "cod"); os.environ["GITHUB_ACTIONS"] = "false"; import publicare, cloud_patch
 REPO, T, R = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"], "proba-pagini"; assert REPO.lower() == "ionutbordeianu/nowcast-proba"; log = logging.getLogger("p"); logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s"); C = {"repo": REPO, "token": T}; GH_API = "https://api.github.com"
@@ -25,7 +25,7 @@ def scriitor(k, n):
     if k == "obs": g0 = gh; e["gh"] = lambda c_, m, p, *a, **o: {} if p.startswith("/pages") else g0(c_, m, p, *a, **o)
     for i in range(n):
         if i and fisier(FIS[k]) != "%s %d" % (k, i - 1): rau += 1; P(k, "PIERDUT înainte de", i, "este", fisier(FIS[k]))
-        (d / FIS[k]).write_text("%s %d" % (k, i)); s = time.time(); f(*([True] if k == "obs" else [])); P(k, i, "%.1f s" % (time.time() - s))
+        time.sleep(random.uniform(2, 14)); (d / FIS[k]).write_text("%s %d" % (k, i)); s = time.time(); f(*([True] if k == "obs" else [])); P(k, i, "%.1f s" % (time.time() - s))
     P(k, "GATA publicări", n, "pierdute", rau); Path("rez_%s.txt" % k).write_text("%d %d" % (n, rau)); sys.exit(int(rau > 0))
 def verifica():
     for k, p in FIS.items(): P(k, "la sfârșit pe ramură:", fisier(p), "| așteptat:", "%s %d" % (k, int(sys.argv[2]) - 1))
