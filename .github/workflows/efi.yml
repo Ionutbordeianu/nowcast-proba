@@ -1,4 +1,4 @@
-name: Proba VEZI_PARTITIA (numai citire)
+name: Proba ELIBEREAZA, cu fisiere construite
 on: {push: {branches: [proba-efi]}}
 permissions: {contents: read}
 jobs:
@@ -7,11 +7,26 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - shell: cmd
+      - shell: pwsh
         run: |
-          mountvol > inainte.txt
-          echo. | call VEZI_PARTITIA.cmd
-          echo COD %ERRORLEVEL%
-          mountvol > dupa.txt
-          fc inainte.txt dupa.txt
-          if exist D:\efi.txt type D:\efi.txt
+          $ErrorActionPreference='Continue'
+          $k='HKLM\HARDWARE\DESCRIPTION\System\BIOS'
+          function Ruleaza($ce){ "$ce" | cmd /c ELIBEREAZA.cmd | Out-Host; $global:c=$LASTEXITCODE; "COD $($global:c)" | Out-Host }
+          function Cere($b,$t){ if(-not $b){ Write-Host "PICAT: $t"; exit 1 } else { Write-Host "TRECUT: $t" } }
+          function Lista(){ mountvol Z: /S; $r=Get-ChildItem Z:\ -Recurse -Force -File | ForEach-Object { $h=try{(Get-FileHash $_.FullName -EA Stop).Hash}catch{'blocat'}; "$($_.FullName)|$($_.Length)|$h" }; mountvol Z: /D; $r }
+          Ruleaza 'DA'; Cere ($c -eq 3) 'alta placa: refuza'
+          reg add $k /v BaseBoardProduct /t REG_SZ /d 87CB /f
+          Ruleaza 'DA'; Cere ($c -eq 7) 'fisiere lipsa: refuza'
+          mountvol Z: /S
+          foreach($d in 'Current','Previous','New'){ New-Item -ItemType Directory -Force "Z:\EFI\HP\BIOS\$d" | Out-Null; $n= if($d -eq 'New'){'087CB'}else{'087FD'}; $b=New-Object byte[] 16777216; (New-Object Random).NextBytes($b); [IO.File]::WriteAllBytes("Z:\EFI\HP\BIOS\$d\$n.bin",$b); [IO.File]::WriteAllBytes("Z:\EFI\HP\BIOS\$d\$n.sig",$b[0..255]) }
+          mountvol Z: /D
+          $v=Lista
+          Ruleaza 'nu'; Cere ($c -eq 8 -and -not (Test-Path D:\Copie_EFI)) 'fara DA: nimic'
+          Cere (-not (Compare-Object $v (Lista))) 'partitia neschimbata dupa refuzuri'
+          Ruleaza 'DA'; Cere ($c -eq 0) 'cu DA: reusit'
+          $dif=Compare-Object $v (Lista); $dif | Out-Host
+          Cere ($dif.Count -eq 4 -and -not ($dif | ? { $_.InputObject -notmatch '087FD' -or $_.SideIndicator -ne '<=' })) 'au plecat exact cele 4 fisiere, restul identic'
+          foreach($x in $dif){ $p=$x.InputObject.Split('|'); $q=$p[0].Replace('Z:\EFI\HP\BIOS','D:\Copie_EFI'); Cere ((Get-FileHash $q).Hash -eq $p[2]) "copie identica $q" }
+          Ruleaza 'DA'; Cere ($c -eq 4) 'a doua rulare: refuza'
+          Cere (-not (Test-Path Y:\)) 'litera scoasa'
+          Get-Content D:\efi_rezultat.txt
