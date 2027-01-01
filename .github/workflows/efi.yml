@@ -1,0 +1,17 @@
+name: Proba VEZI_PARTITIA (numai citire)
+on: {push: {branches: [proba-efi]}}
+permissions: {contents: read}
+jobs:
+  efi:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: |
+          mountvol > inainte.txt
+          echo. | call VEZI_PARTITIA.cmd
+          echo COD %ERRORLEVEL%
+          mountvol > dupa.txt
+          fc inainte.txt dupa.txt
+          if exist D:\efi.txt type D:\efi.txt
