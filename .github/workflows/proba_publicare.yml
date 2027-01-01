@@ -1,0 +1,18 @@
+name: Publicarea radarului printr-un singur push, numai pe ramura proba-pagini din acest depozit de test
+on: {push: {branches: [proba-publicare]}}
+permissions: {contents: write}
+concurrency: {group: proba-publicare}
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: {GH_TOKEN: "${{ github.token }}", PUBLICARE_GIT: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: Ionutbordeianu/harti-observatii, ref: 2cf91f53cd9497a71ed1f0fa489b6367a49a38b6, path: cod, persist-credentials: false}
+      - run: python3 proba.py semantica
+      - name: Radarul prin git, 150 de fișiere noi, și observațiile prin API, în același timp, câte 20 publicări
+        run: |
+          python3 proba.py scriitor radar 20 & a=$!; python3 proba.py scriitor obs 20 & b=$!; wait $a; x=$?; wait $b; y=$?; python3 proba.py verifica 20; echo "coduri $x $y"; exit $((x+y))
