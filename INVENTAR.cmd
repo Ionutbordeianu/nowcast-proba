@@ -7,7 +7,10 @@ echo  Fac lista fisierelor. Nu deschid, nu mut si nu sterg nimic.
 echo  Poate dura cateva minute...
 > "%R%" echo === INVENTAR %DATE% %TIME%
 >> "%R%" echo === LOC LIBER
-for %%d in (C D E F) do if exist %%d:\ >> "%R%" echo --- %%d: & >> "%R%" 2>nul dir %%d:\ /a /-c | findstr /c:"bytes free" /c:"Volume in drive"
+for %%d in (C D E F) do if exist %%d:\ (
+  >> "%R%" echo --- %%d:
+  (dir %%d:\ /a /-c 2>nul | findstr /c:"bytes free" /c:"Volume in drive") >> "%R%"
+)
 call :dosar "%USERPROFILE%\Downloads"
 call :dosar "%USERPROFILE%\Desktop"
 call :dosar "%USERPROFILE%\Documents"
@@ -27,15 +30,17 @@ exit /b 0
 >> "%R%" echo === DOSAR %~1
 >> "%R%" 2>&1 dir "%~1" /a /o-d /-c /tw
 >> "%R%" echo --- marimea subdosarelor, in octeti
-for /d %%s in ("%~1\*") do call :marime "%%~fs"
-exit /b
-
-:marime
+for /d %%s in ("%~1\*") do (
+  set "S=%%~fs"
+  call :marime
 set "N=0"
 set "M=0"
-for /f "tokens=1,3" %%a in ('dir "%~1" /s /a-l /-c 2^>nul ^| findstr /r /c:"File(s)"') do (
+dir "%S%" /s /a-l /-c 2>nul | findstr /c:"File(s)" > "%TEMP%\inventar_tmp.txt"
+for /f "usebackq tokens=1,3" %%a in ("%TEMP%\inventar_tmp.txt") do (
   set "N=%%a"
   set "M=%%b"
 )
->> "%R%" echo %M% ; %N% fisiere ; %~1
+setlocal EnableDelayedExpansion
+>> "!R!" echo !M! ; !N! fisiere ; !S!
+endlocal
 exit /b
