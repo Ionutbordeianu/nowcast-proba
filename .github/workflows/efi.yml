@@ -12,4 +12,4 @@ jobs:
           $d="$env:USERPROFILE\Downloads"; New-Item -ItemType Directory -Force "$d\a b (1) & c!\x","$d\gol","$d\100%TEMP% & echo SPART ^x","$d\[x] (y)","D:\colector-anm\v" | Out-Null
           [IO.File]::WriteAllBytes("$d\a b (1) & c!\x\1.bin",(New-Object byte[] 5000)); [IO.File]::WriteAllBytes("$d\a b (1) & c!\2 & 3.bin",(New-Object byte[] 700)); [IO.File]::WriteAllBytes("$d\zip (2).zip",(New-Object byte[] 9))
           "" | cmd /c INVENTAR.cmd
-          Get-Content D:\inventar.txt | Select-Object -First 75
+          Get-Content D:\inventar.txt | Select-Object -First 200

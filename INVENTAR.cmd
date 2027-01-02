@@ -33,6 +33,10 @@ exit /b 0
 for /d %%s in ("%~1\*") do (
   set "S=%%~fs"
   call :marime
+)
+exit /b
+
+:marime
 set "N=0"
 set "M=0"
 dir "%S%" /s /a-l /-c 2>nul | findstr /c:"File(s)" > "%TEMP%\inventar_tmp.txt"
