@@ -1,9 +1,9 @@
 {
  "schema": 2,
- "versiune": 279,
+ "versiune": 280,
  "manifest": {
-  "fisier": "versiuni/279-d31c508a5b0d2a59ee7a18c9abcdf4f6a033aa8d756cc9bae07b10438c390333.json",
+  "fisier": "versiuni/280-bcbac5b8081fa7653f871e21e0d4c3f7ec2fdd3a2a1ba6ee768ea8f8abb0c46c.json",
   "octeti": 889,
-  "sha256": "d31c508a5b0d2a59ee7a18c9abcdf4f6a033aa8d756cc9bae07b10438c390333"
+  "sha256": "bcbac5b8081fa7653f871e21e0d4c3f7ec2fdd3a2a1ba6ee768ea8f8abb0c46c"
  }
 }
